@@ -2,6 +2,7 @@
 
 from app.schemas.auth import (
     LoginRequest,
+    LoginRequest,
     MessageResponse,
     RefreshTokenRequest,
     TokenResponse,

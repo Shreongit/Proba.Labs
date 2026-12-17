@@ -1,5 +1,7 @@
 
-from datetime import datetime, timedelta, timezone
+import hashlib
+import uuid
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 import bcrypt
@@ -38,18 +40,24 @@ def create_token(
     expires_delta: timedelta,
 ) -> str:
     """Create a signed JWT."""
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
 
     payload: dict[str, Any] = {
         "sub": subject,
         "type": token_type,
         "iat": now,
         "exp": now + expires_delta,
+        "jti": uuid.uuid4().hex,
     }
 
     secret = settings.SECRET_KEY.get_secret_value()
 
     return jwt.encode(payload, secret, algorithm=ALGORITHM)
+
+
+def hash_token(token: str) -> str:
+    """Return a one-way digest suitable for storing refresh-token references."""
+    return hashlib.sha256(token.encode("utf-8")).hexdigest()
 
 
 def create_access_token(subject: str) -> str:

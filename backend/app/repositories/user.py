@@ -37,3 +37,12 @@ class UserRepository:
         db.refresh(user)
 
         return user
+
+    @staticmethod
+    def update(db: Session, user: User, **values: str) -> User:
+        for field, value in values.items():
+            setattr(user, field, value)
+
+        db.add(user)
+        db.flush()
+        return user

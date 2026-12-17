@@ -5,6 +5,7 @@ from alembic import context
 from sqlalchemy import create_engine
 from sqlalchemy.pool import NullPool
 
+import app.models  # noqa: F401
 from app.core.config import settings
 from app.core.database import Base
 

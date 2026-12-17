@@ -32,6 +32,13 @@ class ResourceConflictException(ProbaLabsException):
         super().__init__(message, status_code=409)
 
 
+class AuthenticationException(ProbaLabsException):
+    """Raised when authentication credentials are invalid."""
+
+    def __init__(self, message: str = "Invalid email or password.") -> None:
+        super().__init__(message, status_code=401)
+
+
 class ValidationException(ProbaLabsException):
     """Raised when application-level validation fails."""
 

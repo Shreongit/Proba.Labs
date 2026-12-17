@@ -2,8 +2,9 @@
 from functools import lru_cache
 from typing import Literal
 
-from pydantic import Field, SecretStr
+from pydantic import Field, SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+from sqlalchemy.engine import make_url
 
 
 class Settings(BaseSettings):
@@ -89,6 +90,34 @@ class Settings(BaseSettings):
     @property
     def is_production(self) -> bool:
         return self.APP_ENV == "production"
+
+    @model_validator(mode="after")
+    def validate_production_settings(self) -> "Settings":
+        if self.is_production:
+            secret = self.SECRET_KEY.get_secret_value()
+            database_password = make_url(
+                self.DATABASE_URL.get_secret_value()
+            ).password
+            if (
+                self.DEBUG
+                or len(secret.encode("utf-8")) < 32
+                or secret
+                in {
+                    "development-only-change-this-secret",
+                    "replace-with-a-secure-random-secret",
+                }
+                or database_password == "postgres"
+                or self.STORAGE_ACCESS_KEY.get_secret_value() == "minioadmin"
+                or self.STORAGE_SECRET_KEY.get_secret_value() == "minioadmin"
+                or "*" in self.CORS_ORIGINS
+            ):
+                raise ValueError(
+                    "Production requires DEBUG=false, a non-placeholder "
+                    "SECRET_KEY of at least 32 bytes, non-default database "
+                    "and storage credentials, and explicit CORS origins."
+                )
+
+        return self
 
 
 @lru_cache
